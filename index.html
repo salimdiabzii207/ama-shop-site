@@ -239,7 +239,7 @@ body.lock{overflow:hidden}
       <span class="vline" aria-hidden="true"></span>
       <div>
         <h2>أما شوب</h2>
-        <p>ساعات، أطقم مجوهرات، حقائب ومحافظ نسائية. الطلب عبر واتساب والدفع عند الاستلام.</p>
+        <p>ساعات، أطقم مجوهرات، حقائب ومحافظ نسائية. الطلب عبر واتساب، الدفع عند الاستلام، والتوصيل في أكادير ونواحيها.</p>
       </div>
     </div>
 
@@ -285,7 +285,7 @@ body.lock{overflow:hidden}
       <div class="steps">
         <div class="step rv"><span class="n"><svg><use href="#i-bag"/></svg></span><div><h3>أضف إلى السلة</h3><p>اضغط على زر السلة تحت كل قطعة تعجبك.</p></div></div>
         <div class="step rv"><span class="n"><svg><use href="#i-chat"/></svg></span><div><h3>أرسل عبر واتساب</h3><p>املأ معلوماتك في السلة، فتفتح واتساب برسالة جاهزة فيها طلبك.</p></div></div>
-        <div class="step rv"><span class="n"><svg><use href="#i-truck"/></svg></span><div><h3>ادفع عند الاستلام</h3><p>تدفع نقدا عند استلام طلبك.</p></div></div>
+        <div class="step rv"><span class="n"><svg><use href="#i-truck"/></svg></span><div><h3>ادفع عند الاستلام</h3><p>تدفع نقدا عند استلام طلبك. التوصيل في أكادير ونواحيها.</p></div></div>
       </div>
       <a class="cta wa" href="#" data-msg="السلام عليكم، أريد الاستفسار عن منتجات أما شوب."><svg><use href="#i-chat"/></svg>اطلب عبر واتساب</a>
       <footer class="foot" id="تواصل">
@@ -293,6 +293,7 @@ body.lock{overflow:hidden}
         <div class="info">
           <span><svg><use href="#i-chat"/></svg><a class="tel wa" href="#" data-msg="السلام عليكم">06 11 22 49 38</a></span>
           <span><svg><use href="#i-pin"/></svg>الحرش، أغبالو، ماسة</span>
+          <span><svg><use href="#i-truck"/></svg>التوصيل في أكادير ونواحيها</span>
         </div>
         <p class="copy">© <span id="y"></span> أما شوب</p>
       </footer>
@@ -426,7 +427,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const FIELDS = [
   ["name", "الاسم الكامل", "text", "name", true],
   ["phone", "رقم الهاتف", "tel", "tel", true],
-  ["city", "المدينة", "text", "address-level2", true],
+  ["city", "المدينة <small>(أكادير ونواحيها)</small>", "text", "address-level2", true],
   ["address", "العنوان", "text", "street-address", true],
   ["note", "ملاحظة", "textarea", "off", false],
 ];
@@ -444,7 +445,7 @@ function renderCart() {
           <div class="stepper"><button data-dec="${l.i}" aria-label="إنقاص ${p.name}">−</button><output aria-live="polite">${l.q}</output><button data-inc="${l.i}" aria-label="زيادة ${p.name}">+</button></div>
         </div>`; }).join("")}
       <div class="total"><span>المجموع</span><span>${fmt(sum())} درهم</span></div>
-      <div class="cod"><svg><use href="#i-truck"/></svg>الدفع نقدا عند الاستلام.</div>
+      <div class="cod"><svg><use href="#i-truck"/></svg>الدفع نقدا عند الاستلام، والتوصيل في أكادير ونواحيها.</div>
     </div>
     <form class="box" id="order" novalidate><h3>معلومات التوصيل</h3>
       ${FIELDS.map(([k, label, type, ac, req]) => `
