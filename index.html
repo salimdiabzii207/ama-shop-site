@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>أما شوب | Ama Shop</title>
-<meta name="claude:search" content="Cinquième version, pensée pour le téléphone, du site vitrine avec panier d'une boutique d'accessoires féminins en arabe : montres, parures, sacs et portefeuilles. Photo portée plein écran sur fond sombre, cadre arrondi fin, grande typographie serif très fine, menu en pilule blanche, vignettes sombres, puis un carrousel de produits sur fond crème avec la carte centrale agrandie. Commande par WhatsApp et paiement à la livraison.">
+<meta name="description" content="أما شوب: ساعات، أطقم مجوهرات، حقائب ومحافظ نسائية. الطلب عبر واتساب، الدفع عند الاستلام، والتوصيل في أكادير ونواحيها.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="أما شوب | Ama Shop">
+<meta property="og:description" content="ساعات، أطقم مجوهرات، حقائب ومحافظ نسائية. الطلب عبر واتساب والدفع عند الاستلام.">
+<meta property="og:image" content="https://ama-shop.pages.dev/img/montre-maille-main.webp">
+<meta property="og:url" content="https://ama-shop.pages.dev/">
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -318,7 +323,9 @@ body.lock{overflow:hidden}
 {
 const WA = "212611224938";
 /* Prix affiche tant que les vrais prix ne sont pas fixes */
-const DEFAULT_PRICE = "0,00";
+const DEFAULT_PRICE = "";
+const NO_PRICE = "السعر عند الطلب";
+const priceLabel = p => p.price ? `${p.price} <small>درهم</small>` : `<small>${NO_PRICE}</small>`;
 const CATS = { montres: "ساعات", parures: "أطقم مجوهرات", sacs: "حقائب", portefeuilles: "محافظ" };
 const BADGE = { montres: "ساعة", parures: "طقم", sacs: "حقيبة", portefeuilles: "محفظة" };
 /* Catalogue : ajouter un produit = ajouter une ligne */
@@ -351,7 +358,7 @@ function render(cat) {
         <button class="heart" aria-pressed="false" aria-label="أعجبني: ${p.name}"><svg><use href="#i-heart"/></svg></button></div>
       <div class="ph"><img src="${p.img}" alt="${p.name}" width="800" height="1000" loading="lazy"></div>
       <h3>${p.name}</h3><p class="d">${p.d}</p>
-      <div class="row"><span class="price">${p.price || DEFAULT_PRICE} <small>درهم</small></span>
+      <div class="row"><span class="price">${priceLabel(p)}</span>
         <button class="cart" data-add="${PRODUCTS.indexOf(p)}" aria-label="أضف ${p.name} إلى السلة"><svg><use href="#i-bag"/></svg><span class="t">أضف إلى السلة</span></button></div>
     </article>`).join("") || '<p class="empty">لا توجد منتجات في هذه الفئة حاليا.</p>';
   cards = [...rail.querySelectorAll(".p")];
@@ -403,6 +410,7 @@ let cart = [];
 try { cart = JSON.parse(localStorage.getItem(KEY) || "[]").filter(l => PRODUCTS[l.i] && l.q > 0); } catch (_) { cart = []; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (_) {} };
 const qtyTotal = () => cart.reduce((s, l) => s + l.q, 0);
+const allPriced = () => cart.every(l => PRODUCTS[l.i].price);
 const sum = () => cart.reduce((s, l) => s + toNum(PRODUCTS[l.i].price) * l.q, 0);
 const form = { name: "", phone: "", city: "", address: "", note: "" };
 let sent = false;
@@ -440,11 +448,11 @@ function renderCart() {
     <div class="box"><h3>طلبك</h3>
       ${cart.map(l => { const p = PRODUCTS[l.i]; return `
         <div class="item"><img src="${p.img}" alt="" width="64" height="80">
-          <div><div class="n">${p.name}</div><div class="pp">${p.price || DEFAULT_PRICE} درهم</div>
+          <div><div class="n">${p.name}</div><div class="pp">${p.price ? p.price + " درهم" : NO_PRICE}</div>
             <button class="rm" data-rm="${l.i}">حذف</button></div>
           <div class="stepper"><button data-dec="${l.i}" aria-label="إنقاص ${p.name}">−</button><output aria-live="polite">${l.q}</output><button data-inc="${l.i}" aria-label="زيادة ${p.name}">+</button></div>
         </div>`; }).join("")}
-      <div class="total"><span>المجموع</span><span>${fmt(sum())} درهم</span></div>
+      ${allPriced() ? `<div class="total"><span>المجموع</span><span>${fmt(sum())} درهم</span></div>` : ""}
       <div class="cod"><svg><use href="#i-truck"/></svg>الدفع نقدا عند الاستلام، والتوصيل في أكادير ونواحيها.</div>
     </div>
     <form class="box" id="order" novalidate><h3>معلومات التوصيل</h3>
@@ -479,11 +487,11 @@ function validate(f) {
   return !first;
 }
 function message() {
-  const lines = cart.map((l, n) => { const p = PRODUCTS[l.i]; return `${n + 1}. ${p.name} × ${l.q}: ${fmt(toNum(p.price) * l.q)} درهم`; });
+  const lines = cart.map((l, n) => { const p = PRODUCTS[l.i]; return p.price ? `${n + 1}. ${p.name} × ${l.q}: ${fmt(toNum(p.price) * l.q)} درهم` : `${n + 1}. ${p.name} × ${l.q}`; });
   return [
     "السلام عليكم، أريد تأكيد هذا الطلب من أما شوب:", "",
     ...lines, "",
-    `المجموع: ${fmt(sum())} درهم`, "",
+    ...(allPriced() ? [`المجموع: ${fmt(sum())} درهم`, ""] : []),
     `الاسم: ${form.name.trim()}`,
     `الهاتف: ${form.phone.trim()}`,
     `المدينة: ${form.city.trim()}`,
